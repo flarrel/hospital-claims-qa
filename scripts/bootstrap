@@ -1,0 +1,55 @@
+#!/bin/bash
+set -euo pipefail
+
+repo_dir="$(cd "$(dirname "$0")/.." && pwd)"
+work_dir="${1:-$repo_dir/../internal/runtime}"
+mkdir -p "$work_dir"
+work_dir="$(cd "$work_dir" && pwd)"
+mkdir -p "$work_dir"/{downloads,models/e5,cache,tmp}
+export TMPDIR="$work_dir/tmp"
+export PIP_CACHE_DIR="$work_dir/cache/pip"
+export npm_config_cache="$work_dir/cache/npm"
+export PIP_DISABLE_PIP_VERSION_CHECK=1
+
+fetch() {
+  local url="$1" path="$2" sha="$3"
+  if [ -f "$path" ] && printf '%s  %s\n' "$sha" "$path" | shasum -a 256 -c --status; then
+    return
+  fi
+  curl --fail --silent --show-error --location --retry 2 --max-filesize 1200000000 \
+    "$url" -o "$path.part"
+  if ! printf '%s  %s\n' "$sha" "$path.part" | shasum -a 256 -c --status; then
+    printf 'Checksum failed for %s\n' "$path" >&2
+    return 1
+  fi
+  mv "$path.part" "$path"
+}
+
+if [ "$(uname -s)-$(uname -m)" != Darwin-arm64 ]; then
+  printf '%s\n' 'This bootstrap uses macOS arm64 binaries. See README for runtime inputs.' >&2
+  exit 1
+fi
+
+python3 -m venv "$work_dir/venv"
+"$work_dir/venv/bin/python" -m pip install --only-binary=:all: -r "$repo_dir/requirements.txt"
+
+fetch 'https://github.com/ggml-org/llama.cpp/releases/download/b13115/llama-b13115-bin-macos-arm64.tar.gz' \
+  "$work_dir/downloads/llama.tar.gz" d2efa01dd76789e44a6b2daeb2d64265e8a85173f50d9988010207c94336058a
+fetch 'https://nodejs.org/dist/v22.22.0/node-v22.22.0-darwin-arm64.tar.gz' \
+  "$work_dir/downloads/node.tar.gz" 5ed4db0fcf1eaf84d91ad12462631d73bf4576c1377e192d222e48026a902640
+mkdir -p "$work_dir/llama" "$work_dir/node"
+tar -xzf "$work_dir/downloads/llama.tar.gz" -C "$work_dir/llama" --strip-components=1
+tar -xzf "$work_dir/downloads/node.tar.gz" -C "$work_dir/node" --strip-components=1
+PATH="$work_dir/node/bin:$PATH" "$work_dir/node/bin/npm" install --prefix "$work_dir/ui" \
+  --no-audit --no-fund --ignore-scripts --save-exact typescript@5.9.3
+
+fetch 'https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/tokenizer.json?download=true' \
+  "$work_dir/models/e5/tokenizer.json" 0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39
+fetch 'https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx/model_quantized.onnx?download=true' \
+  "$work_dir/models/e5/model.onnx" f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193
+fetch 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf?download=true' \
+  "$work_dir/models/small.gguf" 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+fetch 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true' \
+  "$work_dir/models/large.gguf" 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
+
+printf 'Runtime ready at %s\n' "$work_dir"
