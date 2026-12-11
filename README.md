@@ -1,8 +1,8 @@
 # Hospital Claims QA
 
-A local question and review tool for Indonesian hospital claims. Look up readmissions, group claims with differing diagnosis codes, and open the records and policy sources behind the answer.
+A local tool for reviewing Indonesian hospital claims. Ask about readmissions, find claims with missing discharge summaries or differing diagnosis codes, and open the records or published guidance behind each answer.
 
-The demo uses generated claim and encounter records. Claims, code-review flags, and readmission results in the demo are simulated. Policy references come from public guidance.
+The bundled claim and encounter records are synthetic. Policy and drug-label references link to their published sources.
 
 ## Run locally
 
@@ -29,10 +29,8 @@ For the JSON API, open [API docs](http://127.0.0.1:8765/docs). Dates in queries 
 
 ## How answers are built
 
-DuckDB answers supported count and record queries using validated arguments and fixed read-only statements. The local language models can choose an operation or choose a source, while the app builds numeric answers from query results. The sample claim groups are synthetic labels. A code difference is a prompt for review.
+DuckDB runs fixed, read-only queries for supported counts and record lookups. The local models can select an operation or a source. Counts come from the query results. Groups prefixed with `SIM-G` are labels in the bundled dataset. A code difference flags a claim for review.
 
 For policy and drug-label questions, multilingual E5 embeds source notes. Qdrant retrieves passages by type and can filter by source and version. Reranking gives exact terms and code names extra weight. The displayed note links to the original policy or label. The small label set supports evidence lookup for the included pairs.
-
-Prompt and retrieval changes can be tested against the same question set without training a new model. Fine-tuning would require a larger labeled set of examples and an independent check that it improves a task like intent selection. Exact counts still come from the database.
 
 See [method and results](docs/evaluation.md) for commands, measurements, and failure cases.

@@ -2,7 +2,7 @@
 
 ## Method
 
-The default dataset is generated locally. It has 520,000 claims for 10,000 simulated members across eight hospitals. Visit spacing, documentation flags, and code differences are controlled by the generator. The data exercises query logic and scale. It does not estimate rates in real hospitals.
+The local generator creates 520,000 synthetic claims for 10,000 members across eight hospital IDs. It sets visit spacing, documentation flags, and code differences so the query results can be checked against known values at that scale.
 
 The fixed question set covers 36 aggregate queries, 24 single-claim reviews, 24 policy questions, 16 supported drug-label questions, and 20 cases that should ask for clarification. A Python implementation counts visits independently of the DuckDB query. Expected claim flags come from the generator rules, and the source questions specify an expected source ID.
 
@@ -18,7 +18,7 @@ Measured on Apple Silicon with macOS 14.3 and local models. Each accuracy run us
 | Initial evidence-backed version | 112/120 | 14 ms | 472 ms | 8/124 |
 | Release regression after routing changes | 118/120 | 12 ms | 344 ms | 0/122 |
 
-The first two runs used the fixed set before their results were reviewed. The release run reused the same questions after fixing the observed errors. A follow-up smoke run passed 12 additional scenarios.
+The first two runs used the fixed set before their results were reviewed. The release run reused the same questions after fixing the observed errors. The release also passed 12 additional checks.
 
 - The release got 36/36 aggregate cases, 24/24 claim reviews, 22/24 policy questions, 16/16 supported drug-label questions, and 20/20 clarification cases. There were no HTTP errors.
 - The prompt-only claim-review baseline got 19/24. The release compares recorded and submitted codes and reads the missing-summary flag directly from the record. It got 24/24.
@@ -57,4 +57,4 @@ export TMPDIR="$work_dir/tmp"
 
 The commands save case results and measured usage in the work directory. Use distinct `--output` filenames to keep results from multiple runs. Source IDs and public references are in [the source set](../claims_qa/sources.json).
 
-For a walkthrough, start with claim KLM-1007. A reviewer sees the recorded and submitted codes, the missing resume, and the cited guidance. An engineer can follow the same check through the typed request, fixed SQL, and expected flags in the eval. Next, ask a policy question to show source retrieval and open a cited passage.
+To check a single record, open claim KLM-1007. The response shows both diagnosis codes, flags the missing discharge summary, and links to the coding guidance. A question about the ICD-10 version for INA-CBG diagnosis coding exercises source retrieval and returns the applicable reference.

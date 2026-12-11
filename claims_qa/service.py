@@ -205,7 +205,7 @@ class Service:
         guidance = [self.evidence.passages[key].citation() for key in ("ina-summary", "ina-clarify")]
         return answer(
             "review", text, rows=[record], details=result,
-            sources=[{"id": f"KLM-{number}", "label": f"Rekam klaim KLM-{number}", "detail": "Data simulasi"}] + guidance,
+            sources=[{"id": f"KLM-{number}", "label": f"Rekam klaim KLM-{number}", "detail": "Data sintetis"}] + guidance,
         )
 
     def query(self, operation, period: Period):
@@ -219,12 +219,12 @@ class Service:
         }[operation]
         details = {
             "readmissions": "Dihitung dari tanggal masuk rawat inap baru, dengan riwayat anggota sebelum periode.",
-            "coding_review": "Kelompok SIM-G adalah label simulasi. Tanda berasal dari kode pengajuan yang berbeda dari catatan.",
-            "missing_summaries": "Dihitung dari tanda kelengkapan pada rekam klaim simulasi.",
+            "coding_review": "Kode pengajuan yang berbeda dari catatan ditandai untuk ditinjau. SIM-G adalah label kelompok pada data sintetis.",
+            "missing_summaries": "Dihitung dari tanda kelengkapan pada rekam klaim.",
         }
         return answer(
             operation, text, count=count, rows=result["rows"], period=period.model_dump(),
-            sources=[{"id": operation, "label": "Rekam klaim simulasi", "detail": details[operation]}],
+            sources=[{"id": operation, "label": "Rekam klaim sintetis", "detail": details[operation]}],
         )
 
     def lookup(self, operation: str, question: str, strategy: Strategy, usage: dict[str, Usage], timings):
