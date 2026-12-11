@@ -26,7 +26,7 @@ WITH ids AS (
 ), visits AS (
     SELECT *,
         DATE '2020-01-01' + CAST(
-            visit * (17 + (member_id % 3) * 11) + member_id % 66
+            visit * (17 + (member_id % 3) * 11) - (visit % 2) * 8 + member_id % 66
             AS INTEGER
         ) AS admitted
     FROM ids

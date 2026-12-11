@@ -29,7 +29,7 @@ class ClaimsTest(unittest.TestCase):
         admitted = self.claims.review_claim(10004)["admitted"]
         hospital_id = self.claims.review_claim(10004)["hospital_id"]
         self.assertLess(discharged, admitted)
-        self.assertEqual((admitted - discharged).days, 23)
+        self.assertEqual((admitted - discharged).days, 15)
         period = Period(start=admitted, end=admitted, hospital_id=hospital_id)
         result = self.claims.readmissions(period)
         self.assertGreater(result["count"], 0)

@@ -14,11 +14,11 @@ from .service import Question, Service
 UI = Path(__file__).resolve().parent.parent / "web"
 
 
-def build_app(runtime: Path, small_url: str, large_url: str):
+def build_app(runtime: Path, small_url: str, large_url: str, key: str):
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         evidence = Evidence(runtime)
-        models = Models(small_url, large_url)
+        models = Models(small_url, large_url, key)
         try:
             app.state.service = Service(Claims(runtime / "claims.duckdb"), evidence, models)
             yield

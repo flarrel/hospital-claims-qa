@@ -1,6 +1,8 @@
 import argparse
 from contextlib import ExitStack, contextmanager
+import os
 from pathlib import Path
+from secrets import token_urlsafe
 import subprocess
 from time import monotonic, sleep
 
@@ -16,7 +18,7 @@ DEFAULT_RUNTIME = REPO.parent / "internal" / "runtime"
 
 
 @contextmanager
-def server(runtime: Path, model: str, port: int, slots: int):
+def server(runtime: Path, model: str, port: int, slots: int, key: str):
     executable = runtime / "llama" / "llama-server"
     weights = runtime / "models" / f"{model}.gguf"
     url = f"http://127.0.0.1:{port}"
@@ -27,10 +29,12 @@ def server(runtime: Path, model: str, port: int, slots: int):
         "--threads", "3", "--threads-batch", "4", "--cont-batching", "--jinja",
     ]
     with log_path.open("w", encoding="utf-8") as log:
-        process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, cwd=runtime)
+        process = subprocess.Popen(
+            command, stdout=log, stderr=subprocess.STDOUT, cwd=runtime,
+            env={**os.environ, "LLAMA_API_KEY": key},
+        )
         try:
-            wait_ready(url, process, log_path)
-            yield url
+            yield url, process, log_path
         finally:
             process.terminate()
             try:
@@ -74,10 +78,13 @@ def main():
         parser.error("Choose distinct web and model ports.")
     if not database.exists():
         generate(database)
+    key = token_urlsafe(32)
     with ExitStack() as stack:
-        small_url = stack.enter_context(server(runtime, "small", args.model_port, args.slots))
-        large_url = stack.enter_context(server(runtime, "large", args.model_port + 1, args.slots))
-        uvicorn.run(build_app(runtime, small_url, large_url), host="127.0.0.1", port=args.port)
+        small = stack.enter_context(server(runtime, "small", args.model_port, args.slots, key))
+        large = stack.enter_context(server(runtime, "large", args.model_port + 1, args.slots, key))
+        wait_ready(*small)
+        wait_ready(*large)
+        uvicorn.run(build_app(runtime, small[0], large[0], key), host="127.0.0.1", port=args.port)
 
 
 if __name__ == "__main__":

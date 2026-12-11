@@ -28,9 +28,11 @@ class Usage:
 
 
 class Models:
-    def __init__(self, small_url: str, large_url: str):
+    def __init__(self, small_url: str, large_url: str, key: str):
         self.urls = {"small": small_url, "large": large_url}
-        self.client = httpx.Client(timeout=35.0, trust_env=False)
+        self.client = httpx.Client(
+            timeout=35.0, trust_env=False, headers={"Authorization": f"Bearer {key}"}
+        )
 
     def ask(
         self,
