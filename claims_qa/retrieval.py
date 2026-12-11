@@ -102,10 +102,12 @@ class Evidence:
             self.index.close()
             raise
 
-    def search(self, question: str, kind: str, version: str | None = None, *, rerank=True):
+    def search(self, question: str, kind: str, version: str | None = None, *, rerank=True, focus=None):
         filters = [models.FieldCondition(key="kind", match=models.MatchValue(value=kind))]
         if version:
             filters.append(models.FieldCondition(key="version", match=models.MatchValue(value=version)))
+        if focus:
+            filters.append(models.FieldCondition(key="id", match=models.MatchValue(value=focus)))
         query = self.embedder.encode([f"query: {question}"])[0]
         result = self.index.query_points(
             collection_name=self.collection,

@@ -2,13 +2,36 @@ from argparse import ArgumentParser
 from dataclasses import replace
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import httpx
 
 from .__main__ import DEFAULT_RUNTIME
 from .cases import held_out
 from .evaluate import run
-from .retrieval import load_passages
+from .retrieval import Evidence, load_passages
+
+
+def retrieval_metrics(runtime, cases):
+    metrics = {}
+    with TemporaryDirectory(prefix="rank-", dir=runtime / "tmp") as draft:
+        copy = Path(draft)
+        (copy / "models").symlink_to(runtime.resolve() / "models", target_is_directory=True)
+        index = Evidence(copy)
+        try:
+            for name, rerank in (("dense", False), ("dense_and_reranked", True)):
+                ranked = [
+                    (case.expected["source"], [p.id for p in index.search(case.question, "policy", rerank=rerank)])
+                    for case in cases if case.family == "policy"
+                ]
+                metrics[name] = {
+                    "questions": len(ranked),
+                    "recall_at_1": sum(source in hits[:1] for source, hits in ranked),
+                    "recall_at_4": sum(source in hits[:4] for source, hits in ranked),
+                }
+        finally:
+            index.close()
+    return metrics
 
 
 def modeled_cost(usage, small_rate, large_rate, cached_fraction):
@@ -59,7 +82,9 @@ def main():
             "price_basis": "Illustrative rates applied to measured tokens, not provider charges.",
         },
         "runs": results,
+        "policy_retrieval": retrieval_metrics(args.work_dir, cases),
     }
+    print("policy_retrieval", json.dumps(report["policy_retrieval"]), flush=True)
     (args.work_dir / "benchmark.json").write_text(json.dumps(report, indent=2) + "\n")
 
 

@@ -80,6 +80,25 @@ def known_drugs(text: str):
     return {DRUG_NAMES[word] for word in terms(text) & DRUG_NAMES.keys()}
 
 
+def policy_focus(text: str):
+    if re.search(r"\b(verifikator|verifiers?|memeriksa kelengkapan|checks? (?:the )?completeness)\b", text):
+        return "ina-verifier"
+    if re.search(r"klarifikasi|clarification|ketidaksesuaian|discrepancy|tidak jelas|cannot resolve", text):
+        if re.search(r"koder|coder|pengodean|coding|kode", text):
+            return "ina-clarify"
+    if re.search(r"siapa|who|tanggung jawab|peran|responsibilit", text):
+        if re.search(r"dokter|physician|menulis resume|menyiapkan resume|prepares? ", text):
+            return "ina-doctor"
+    if re.search(r"dokumen (?:dasar|sumber)|sumber (?:koding|pengodean|data)|coding source|source document", text):
+        return "ina-summary"
+    if re.search(r"\b(versi|standar|standard|edition|version|acuan)\b", text):
+        if re.search(r"icd-9-cm|tindakan|prosedur|procedure|diagnostic procedure", text):
+            return "ina-procedure"
+        if re.search(r"icd-10|diagnosis|diagnosa|diagnostic", text):
+            return "ina-diagnosis"
+    return None
+
+
 def obvious_route(text: str):
     if re.search(r"\b(interaksi obat|drug interaction|interaction between|drug labels?)\b", text) or known_drugs(text):
         return "drug"
@@ -89,9 +108,13 @@ def obvious_route(text: str):
         return "readmissions"
     if re.search(r"undercod|selisih kode|kode berbeda|coding flags|coding review|tinjau (?:kode|koding|pengodean)", text):
         return "coding_review"
-    if re.search(r"(tanpa|belum ada|tidak ada|hilang|missing|without)\b.*(resume|ringkasan|summar)", text):
+    if re.search(r"\b(tanpa|belum ada|tidak ada|hilang|missing|without|absent)\b", text) and re.search(
+        r"\b(resume|ringkasan|summary|summaries)\b", text,
+    ):
         return "missing_summaries"
-    if re.search(r"\b(ina-cbg|icd-10|icd-9-cm|koder|verifikator|resume medis|bpjs|coding standard|procedure code)\b", text):
+    if policy_focus(text) or re.search(
+        r"\b(ina-cbg|icd-10|icd-9-cm|koder|verifikator|resume medis|bpjs|coding standard|procedure code)\b", text,
+    ):
         return "policy"
     return None
 
@@ -208,14 +231,15 @@ class Service:
         start = perf_counter()
         names = known_drugs(question)
         normalized = " ".join(DRUG_NAMES.get(word, word) for word in re.findall(r"[\w-]+", question))
-        candidates = self.evidence.search(normalized, operation, rerank=strategy != "v1")
+        focus = policy_focus(question) if operation == "policy" and strategy != "v1" else None
+        candidates = self.evidence.search(normalized, operation, rerank=strategy != "v1", focus=focus)
         timings["retrieval_ms"] = 1000 * (perf_counter() - start)
         if operation == "drug":
             if len(names) != 2:
                 return answer(operation, "Sebutkan dua nama generik obat untuk memeriksa sumber yang tersedia.", status="clarify")
             if strategy != "v1":
                 candidates = [p for p in candidates if set(p.terms) == names]
-        elif not any(terms(term) <= terms(question) for p in candidates for term in p.terms):
+        elif not focus and not any(terms(term) <= terms(question) for p in candidates for term in p.terms):
             candidates = []
         if not candidates:
             return answer(operation, "Belum ada sumber yang mendukung jawaban untuk pertanyaan ini.", status="clarify")
@@ -250,6 +274,8 @@ class Service:
                     model, ROUTE_PROMPT, request.question, Route, usage,
                     cache=strategy not in {"v1", "uncached", "large_uncached"},
                 ).operation
+                if operation in {"readmissions", "coding_review", "missing_summaries"}:
+                    raise Clarify("Pilih pertanyaan yang lebih spesifik tentang readmisi, selisih kode, atau resume medis.")
             operation = operation or "unknown"
             if operation in {"readmissions", "coding_review", "missing_summaries", "review"}:
                 sql_start = perf_counter()

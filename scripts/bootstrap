@@ -10,16 +10,24 @@ export TMPDIR="$work_dir/tmp"
 export PIP_CACHE_DIR="$work_dir/cache/pip"
 export npm_config_cache="$work_dir/cache/npm"
 export PIP_DISABLE_PIP_VERSION_CHECK=1
+export LC_ALL=C
 
 fetch() {
   local url="$1" path="$2" sha="$3"
   if [ -f "$path" ] && printf '%s  %s\n' "$sha" "$path" | shasum -a 256 -c --status; then
     return
   fi
-  curl --fail --silent --show-error --location --retry 2 --max-filesize 1200000000 \
-    "$url" -o "$path.part"
+  if [ ! -f "$path.part" ] ||
+    ! printf '%s  %s\n' "$sha" "$path.part" | shasum -a 256 -c --status; then
+    if ! curl --fail --silent --show-error --location --retry 2 --max-filesize 1200000000 \
+      --continue-at - "$url" -o "$path.part"; then
+      curl --fail --silent --show-error --location --retry 2 --max-filesize 1200000000 \
+        "$url" -o "$path.part"
+    fi
+  fi
   if ! printf '%s  %s\n' "$sha" "$path.part" | shasum -a 256 -c --status; then
     printf 'Checksum failed for %s\n' "$path" >&2
+    rm -f "$path.part"
     return 1
   fi
   mv "$path.part" "$path"
