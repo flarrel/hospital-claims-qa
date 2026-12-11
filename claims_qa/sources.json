@@ -1,0 +1,149 @@
+[
+  {
+    "id": "ina-diagnosis",
+    "kind": "policy",
+    "version": "2021",
+    "title": "Kode diagnosis ICD-10",
+    "section": "Lampiran, Bab III, A",
+    "url": "https://jdih.kemkes.go.id/common/dokumen/2021permenkes021.pdf#page=23",
+    "summary": "Dalam pedoman INA-CBG ini, diagnosis dikodekan dengan ICD-10 versi 2010.",
+    "terms": [
+      "diagnosis",
+      "diagnosa",
+      "icd-10",
+      "versi",
+      "diagnosis codes"
+    ]
+  },
+  {
+    "id": "ina-procedure",
+    "kind": "policy",
+    "version": "2021",
+    "title": "Kode tindakan ICD-9-CM",
+    "section": "Lampiran, Bab III, A",
+    "url": "https://jdih.kemkes.go.id/common/dokumen/2021permenkes021.pdf#page=23",
+    "summary": "Dalam pedoman INA-CBG ini, tindakan atau prosedur dikodekan dengan ICD-9-CM versi 2010.",
+    "terms": [
+      "tindakan",
+      "prosedur",
+      "icd-9-cm",
+      "procedure coding",
+      "operasi"
+    ]
+  },
+  {
+    "id": "ina-summary",
+    "kind": "policy",
+    "version": "2021",
+    "title": "Resume medis sebagai sumber koding",
+    "section": "Lampiran, Bab III, A",
+    "url": "https://jdih.kemkes.go.id/common/dokumen/2021permenkes021.pdf#page=23",
+    "summary": "Koder menggunakan diagnosis dan tindakan yang tercatat di resume medis sebagai sumber pengodean INA-CBG.",
+    "terms": [
+      "sumber koding",
+      "resume medis",
+      "rekam medis",
+      "discharge summary",
+      "coding source"
+    ]
+  },
+  {
+    "id": "ina-doctor",
+    "kind": "policy",
+    "version": "2021",
+    "title": "Tanggung jawab dokter",
+    "section": "Lampiran, Bab I, C",
+    "url": "https://jdih.kemkes.go.id/common/dokumen/2021permenkes021.pdf#page=8",
+    "summary": "Dokter mencatat diagnosis utama, diagnosis sekunder, serta tindakan atau prosedur. Dokter juga menyiapkan resume medis yang lengkap dan jelas.",
+    "terms": [
+      "dokter",
+      "physician",
+      "menulis resume",
+      "menyiapkan resume"
+    ]
+  },
+  {
+    "id": "ina-clarify",
+    "kind": "policy",
+    "version": "2021",
+    "title": "Klarifikasi kode dengan dokter",
+    "section": "Lampiran, Bab I, C",
+    "url": "https://jdih.kemkes.go.id/common/dokumen/2021permenkes021.pdf#page=9",
+    "summary": "Koder meminta klarifikasi kepada dokter ketika informasi yang dibutuhkan untuk mengode diagnosis atau tindakan tidak jelas atau tidak sesuai dengan kaidah pengodean.",
+    "terms": [
+      "klarifikasi",
+      "koder",
+      "tidak jelas",
+      "disagreement",
+      "discrepancy"
+    ]
+  },
+  {
+    "id": "ina-verifier",
+    "kind": "policy",
+    "version": "2021",
+    "title": "Pemeriksaan oleh verifikator",
+    "section": "Lampiran, Bab I, C",
+    "url": "https://jdih.kemkes.go.id/common/dokumen/2021permenkes021.pdf#page=9",
+    "summary": "Verifikator BPJS Kesehatan menilai kelengkapan berkas klaim dan kesesuaian diagnosis serta tindakan pada resume medis dengan standar kode yang digunakan.",
+    "terms": [
+      "verifikator",
+      "verifikasi",
+      "kelengkapan berkas",
+      "reviewer",
+      "verifier"
+    ]
+  },
+  {
+    "id": "med-clar-sim",
+    "kind": "drug",
+    "version": "2025-09-08",
+    "title": "Klaritromisin dan simvastatin",
+    "section": "DailyMed, Kontraindikasi dan Interaksi Obat",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3ba1da51-ba5b-323f-e063-6294a90a0333",
+    "summary": "Label klaritromisin mencantumkan penggunaan bersama simvastatin sebagai kontraindikasi.",
+    "terms": [
+      "clarithromycin",
+      "simvastatin"
+    ]
+  },
+  {
+    "id": "med-clar-lov",
+    "kind": "drug",
+    "version": "2025-09-08",
+    "title": "Klaritromisin dan lovastatin",
+    "section": "DailyMed, Kontraindikasi dan Interaksi Obat",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3ba1da51-ba5b-323f-e063-6294a90a0333",
+    "summary": "Label klaritromisin mencantumkan penggunaan bersama lovastatin sebagai kontraindikasi.",
+    "terms": [
+      "clarithromycin",
+      "lovastatin"
+    ]
+  },
+  {
+    "id": "med-clar-war",
+    "kind": "drug",
+    "version": "2025-09-08",
+    "title": "Klaritromisin dan warfarin",
+    "section": "DailyMed, Interaksi Obat",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3ba1da51-ba5b-323f-e063-6294a90a0333",
+    "summary": "Label klaritromisin mencatat risiko perdarahan serius dan kenaikan INR bila digunakan bersama warfarin.",
+    "terms": [
+      "clarithromycin",
+      "warfarin"
+    ]
+  },
+  {
+    "id": "med-amio-war",
+    "kind": "drug",
+    "version": "label e1a80191",
+    "title": "Amiodaron dan warfarin",
+    "section": "DailyMed, Interaksi Obat",
+    "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e1a80191-fcb5-4aab-a972-accabe6ae9c7",
+    "summary": "Label amiodaron mencatat bahwa efek antikoagulan warfarin dapat meningkat, dengan risiko perdarahan serius.",
+    "terms": [
+      "amiodarone",
+      "warfarin"
+    ]
+  }
+]

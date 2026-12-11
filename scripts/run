@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+repo_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+work_dir="${CLAIMS_WORK_DIR:-$repo_dir/../internal/runtime}"
+work_dir="$(CDPATH= cd -- "$work_dir" && pwd)"
+mkdir -p "$work_dir/web" "$work_dir/tmp"
+export TMPDIR="$work_dir/tmp" PYTHONDONTWRITEBYTECODE=1
+cd "$repo_dir"
+"$work_dir/node/bin/node" "$work_dir/ui/node_modules/typescript/bin/tsc" \
+  --strict --target ES2022 --module ES2022 --outDir "$work_dir/web" web/app.ts
+exec "$work_dir/venv/bin/python" -m claims_qa run --work-dir "$work_dir" "$@"

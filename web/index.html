@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Hospital Claims QA</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">+</span>Hospital Claims QA</a>
+      <span class="dataset-tag"><span aria-hidden="true"></span>Data simulasi</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <header class="intro">
+      <div>
+        <h1>Tinjau klaim rumah sakit</h1>
+        <p>Tanyakan tentang klaim, readmisi, atau pedoman koding.</p>
+      </div>
+      <div class="dataset-count">
+        <span id="dataset-rows">—</span>
+        <span>Baris klaim</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="work">
+        <section class="panel query" aria-labelledby="question-title">
+          <h2 id="question-title">Ajukan pertanyaan</h2>
+          <form id="question-form">
+            <label class="sr-only" for="question">Pertanyaan</label>
+            <textarea id="question" rows="3" minlength="3" maxlength="500" required
+              placeholder="Contoh: Berapa readmisi dalam 30 hari terakhir?"></textarea>
+            <div class="filters">
+              <label>Dari tanggal<input type="date" id="start"></label>
+              <label>Sampai tanggal<input type="date" id="end"></label>
+              <label>Rumah sakit<select id="hospital"><option value="">Semua rumah sakit</option></select></label>
+              <button class="submit" id="submit" type="submit">Tanya <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+          <div class="examples" aria-label="Contoh pertanyaan">
+            <button type="button" data-question="Berapa readmisi dalam 30 hari terakhir?">Readmisi 30 hari</button>
+            <button type="button" data-question="Kelompok mana yang punya klaim dengan selisih kode?">Tinjau selisih kode</button>
+            <button type="button" data-question="Periksa klaim KLM-1007.">Periksa satu klaim</button>
+            <button type="button" data-question="Versi ICD-10 apa yang dipakai untuk kode diagnosis INA-CBG?">Pedoman koding</button>
+            <button type="button" data-question="Apa isi label tentang interaksi klaritromisin dan simvastatin?">Label obat</button>
+          </div>
+        </section>
+
+        <section class="panel result" aria-labelledby="result-title" aria-live="polite" aria-busy="false">
+          <div class="section-header"><h2 id="result-title">Hasil</h2><span id="runtime"></span></div>
+          <p id="result-text" class="empty">Jawaban dan catatan terkait akan tampil di sini.</p>
+          <p id="result-period" class="subtle" hidden></p>
+          <div id="result-table" class="table-scroll"></div>
+        </section>
+      </div>
+      <aside class="panel sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Bukti dan sumber</h2>
+        <p id="source-empty" class="empty">Buka rujukan dan lihat catatan yang dipakai untuk menjawab pertanyaan.</p>
+        <ul id="source-list"></ul>
+        <footer><span>Periode data</span><span id="dataset-period">—</span></footer>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
